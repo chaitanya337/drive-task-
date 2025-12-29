@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Task - Task Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-container">
+        <div class="form-header">
+            <a href="{% url 'task_list' %}" class="back-link">
+                <i class="fas fa-arrow-left"></i> Back to Tasks
+            </a>
+            <h1 class="form-title">
+                <i class="fas fa-plus-circle"></i> Create New Task
+            </h1>
+        </div>
+
+        <form method="post" class="task-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="title" class="form-label">
+                    <i class="fas fa-heading"></i> Task Title *
+                </label>
+                <input 
+                    type="text" 
+                    id="title" 
+                    name="title" 
+                    class="form-control" 
+                    placeholder="Enter task title"
+                    required
+                    autofocus
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="description" class="form-label">
+                    <i class="fas fa-align-left"></i> Description
+                </label>
+                <textarea 
+                    id="description" 
+                    name="description" 
+                    class="form-control" 
+                    rows="5"
+                    placeholder="Enter task description (optional)"
+                ></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="priority" class="form-label">
+                        <i class="fas fa-flag"></i> Priority
+                    </label>
+                    <select id="priority" name="priority" class="form-control">
+                        {% for value, label in priority_choices %}
+                            <option value="{{ value }}" {% if value == 'medium' %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="status" class="form-label">
+                        <i class="fas fa-info-circle"></i> Status
+                    </label>
+                    <select id="status" name="status" class="form-control">
+                        {% for value, label in status_choices %}
+                            <option value="{{ value }}" {% if value == 'todo' %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="due_date" class="form-label">
+                        <i class="fas fa-calendar"></i> Due Date
+                    </label>
+                    <input 
+                        type="date" 
+                        id="due_date" 
+                        name="due_date" 
+                        class="form-control"
+                    >
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save"></i> Create Task
+                </button>
+                <a href="{% url 'task_list' %}" class="btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}All Tasks - Task Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fas fa-tasks"></i> Task Dashboard
+        </h1>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card stat-total">
+            <div class="stat-icon">
+                <i class="fas fa-clipboard-list"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ stats.total }}</h3>
+                <p>Total Tasks</p>
+            </div>
+        </div>
+        <div class="stat-card stat-todo">
+            <div class="stat-icon">
+                <i class="fas fa-circle"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ stats.todo }}</h3>
+                <p>To Do</p>
+            </div>
+        </div>
+        <div class="stat-card stat-progress">
+            <div class="stat-icon">
+                <i class="fas fa-spinner"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ stats.in_progress }}</h3>
+                <p>In Progress</p>
+            </div>
+        </div>
+        <div class="stat-card stat-completed">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ stats.completed }}</h3>
+                <p>Completed</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="filters-section">
+        <form method="get" class="filters-form">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" name="search" placeholder="Search tasks..." value="{{ search_query|default:'' }}">
+            </div>
+            
+            <select name="status" onchange="this.form.submit()">
+                <option value="">All Status</option>
+                <option value="todo" {% if status_filter == 'todo' %}selected{% endif %}>To Do</option>
+                <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>In Progress</option>
+                <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+            </select>
+            
+            <select name="priority" onchange="this.form.submit()">
+                <option value="">All Priority</option>
+                <option value="low" {% if priority_filter == 'low' %}selected{% endif %}>Low</option>
+                <option value="medium" {% if priority_filter == 'medium' %}selected{% endif %}>Medium</option>
+                <option value="high" {% if priority_filter == 'high' %}selected{% endif %}>High</option>
+                <option value="urgent" {% if priority_filter == 'urgent' %}selected{% endif %}>Urgent</option>
+            </select>
+            
+            {% if status_filter or priority_filter or search_query %}
+                <a href="{% url 'task_list' %}" class="btn-clear">
+                    <i class="fas fa-times"></i> Clear
+                </a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Tasks Grid -->
+    {% if tasks %}
+        <div class="tasks-grid">
+            {% for task in tasks %}
+                <div class="task-card" data-priority="{{ task.priority }}">
+                    <div class="task-header">
+                        <h3 class="task-title">
+                            <a href="{% url 'task_detail' task.pk %}">{{ task.title }}</a>
+                        </h3>
+                        <div class="task-badges">
+                            <span class="badge badge-priority badge-priority-{{ task.priority }}">
+                                {{ task.get_priority_display }}
+                            </span>
+                            <span class="badge badge-status badge-status-{{ task.status }}">
+                                {{ task.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    {% if task.description %}
+                        <p class="task-description">{{ task.description|truncatewords:20 }}</p>
+                    {% endif %}
+                    
+                    <div class="task-meta">
+                        <span class="task-date">
+                            <i class="fas fa-calendar"></i>
+                            Created: {{ task.created_at|date:"M d, Y" }}
+                        </span>
+                        {% if task.due_date %}
+                            <span class="task-date">
+                                <i class="fas fa-clock"></i>
+                                Due: {{ task.due_date|date:"M d, Y" }}
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="task-actions">
+                        <a href="{% url 'task_detail' task.pk %}" class="btn-icon" title="View">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        <a href="{% url 'task_update' task.pk %}" class="btn-icon" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        {% if task.status != 'completed' %}
+                            <a href="{% url 'task_complete' task.pk %}" class="btn-icon btn-success" title="Complete">
+                                <i class="fas fa-check"></i>
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'task_delete' task.pk %}" class="btn-icon btn-danger" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <h2>No tasks found</h2>
+            <p>Create your first task to get started!</p>
+            <a href="{% url 'task_create' %}" class="btn-primary">
+                <i class="fas fa-plus"></i> Create Task
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
